@@ -1,174 +1,67 @@
-import tkinter as tk
+from tkinter import *
 
-# Global variables
-display_var = None
-first_num = None
-operator = None
+root = Tk()
+root.title("Calculator")
+root.geometry("320x280")
 
-# Function to display numbers
-def button_click(number):
-    current = display_var.get()
+e = Entry(root, width=24, font=("Arial", 16), borderwidth=5, justify="right")
+e.grid(row=0, column=0, columnspan=4, padx=10, pady=10)
 
-    # Prevent multiple decimal points
-    if number == "." and "." in current:
-        return
+def click(value):
+    current = e.get()
+    e.delete(0, END)
+    e.insert(0, current + str(value))
 
-    display_var.set(current + str(number))
+def clear():
+    e.delete(0, END)
 
-# Function to clear display
-def button_clear():
-    global first_num, operator
-    display_var.set("")
-    first_num = None
-    operator = None
-
-# Function to store operator
-def button_operation(op):
-    global first_num, operator
-
+def equal():
     try:
-        first_num = float(display_var.get())
-        operator = op
-        display_var.set("")
-    except ValueError:
-        display_var.set("Error")
-        first_num = None
-        operator = None
-
-# Function to calculate result
-def button_equals():
-    global first_num, operator
-
-    try:
-        second_num = float(display_var.get())
-
-        if first_num is None or operator is None:
-            return
-
-        if operator == "+":
-            result = first_num + second_num
-
-        elif operator == "-":
-            result = first_num - second_num
-
-        elif operator == "*":
-            result = first_num * second_num
-
-        elif operator == "/":
-            if second_num == 0:
-                display_var.set("Cannot divide by zero")
-                return
-            result = first_num / second_num
-
-        # Display result
-        if result == int(result):
-            display_var.set(str(int(result)))
-        else:
-            display_var.set(str(result))
-
-        first_num = None
-        operator = None
-
+        result = eval(e.get())
+        e.delete(0, END)
+        e.insert(0, str(result))
     except:
-        display_var.set("Error")
+        e.delete(0, END)
+        e.insert(0, "Error")
 
 
-# ---------------- GUI ----------------
+Button(root, text="7", width=6, height=2,
+       command=lambda: click("7")).grid(row=1, column=0, padx=5, pady=5)
+Button(root, text="8", width=6, height=2,
+       command=lambda: click("8")).grid(row=1, column=1, padx=5, pady=5)
+Button(root, text="9", width=6, height=2,
+       command=lambda: click("9")).grid(row=1, column=2, padx=5, pady=5)
+Button(root, text="/", width=6, height=2,
+       command=lambda: click("/")).grid(row=1, column=3, padx=5, pady=5)
 
-root = tk.Tk()
-root.title("Simple Calculator")
-root.geometry("320x420")
-root.resizable(False, False)
 
-# Configure Grid
-for i in range(4):
-    root.grid_columnconfigure(i, weight=1)
+Button(root, text="4", width=6, height=2,
+       command=lambda: click("4")).grid(row=2, column=0, padx=5, pady=5)
+Button(root, text="5", width=6, height=2,
+       command=lambda: click("5")).grid(row=2, column=1, padx=5, pady=5)
+Button(root, text="6", width=6, height=2,
+       command=lambda: click("6")).grid(row=2, column=2, padx=5, pady=5)
+Button(root, text="*", width=6, height=2,
+       command=lambda: click("*")).grid(row=2, column=3, padx=5, pady=5)
 
-for i in range(6):
-    root.grid_rowconfigure(i, weight=1)
 
-# Display
-display_var = tk.StringVar()
+Button(root, text="1", width=6, height=2,
+       command=lambda: click("1")).grid(row=3, column=0, padx=5, pady=5)
+Button(root, text="2", width=6, height=2,
+       command=lambda: click("2")).grid(row=3, column=1, padx=5, pady=5)
+Button(root, text="3", width=6, height=2,
+       command=lambda: click("3")).grid(row=3, column=2, padx=5, pady=5)
+Button(root, text="-", width=6, height=2,
+       command=lambda: click("-")).grid(row=3, column=3, padx=5, pady=5)
 
-entry = tk.Entry(
-    root,
-    textvariable=display_var,
-    font=("Arial", 18),
-    justify="right",
-    bd=8
-)
 
-entry.grid(row=0, column=0, columnspan=4,
-           padx=10, pady=10, sticky="nsew")
-
-# Buttons
-buttons = [
-    ("7",1,0), ("8",1,1), ("9",1,2), ("/",1,3),
-    ("4",2,0), ("5",2,1), ("6",2,2), ("*",2,3),
-    ("1",3,0), ("2",3,1), ("3",3,2), ("-",3,3),
-    ("0",4,0), (".",4,1), ("+",4,2),
-    ("C",5,0), ("=",5,1)
-]
-
-for item in buttons:
-    text = item[0]
-    row = item[1]
-    col = item[2]
-
-    if text == "C":
-        btn = tk.Button(
-            root,
-            text=text,
-            font=("Arial",14),
-            command=button_clear
-        )
-        btn.grid(row=row, column=col,
-                 padx=5, pady=5, sticky="nsew")
-
-    elif text == "=":
-        btn = tk.Button(
-            root,
-            text=text,
-            font=("Arial",14),
-            command=button_equals
-        )
-        btn.grid(row=row, column=col,
-                 columnspan=3,
-                 padx=5, pady=5,
-                 sticky="nsew")
-
-    elif text == "+":
-        btn = tk.Button(
-            root,
-            text=text,
-            font=("Arial",14),
-            command=lambda: button_operation("+")
-        )
-        btn.grid(row=row, column=col,
-                 columnspan=2,
-                 padx=5, pady=5,
-                 sticky="nsew")
-
-    elif text in ["-","*","/"]:
-        btn = tk.Button(
-            root,
-            text=text,
-            font=("Arial",14),
-            command=lambda op=text: button_operation(op)
-        )
-        btn.grid(row=row, column=col,
-                 padx=5, pady=5,
-                 sticky="nsew")
-
-    else:
-        btn = tk.Button(
-            root,
-            text=text,
-            font=("Arial",14),
-            command=lambda num=text: button_click(num)
-        )
-        btn.grid(row=row, column=col,
-                 padx=5, pady=5,
-                 sticky="nsew")
+Button(root, text="0", width=6, height=2,
+       command=lambda: click("0")).grid(row=4, column=0, padx=5, pady=5)
+Button(root, text="C", width=6, height=2,
+       command=clear).grid(row=4, column=1, padx=5, pady=5)
+Button(root, text="=", width=6, height=2,
+       command=equal).grid(row=4, column=2, padx=5, pady=5)
+Button(root, text="+", width=6, height=2,
+       command=lambda: click("+")).grid(row=4, column=3, padx=5, pady=5)
 
 root.mainloop()
